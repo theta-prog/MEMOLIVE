@@ -12,3 +12,16 @@ if (assets.includes(oldCall)) {
 } else if (!assets.includes(newCall)) {
   throw new Error('Review Metro image-size compatibility before proceeding.');
 }
+
+// Legacy glob 7 consumers expect a callable module. Keep modern users unchanged.
+for (const name of ['@jest/reporters', '@react-native/codegen', 'jest-config',
+  'jest-runtime', 'react-native', 'rimraf', 'test-exclude']) {
+  const dir = path.join(__dirname, '..', 'node_modules', name);
+  if (!fs.existsSync(path.join(dir, 'package.json'))) continue;
+  const range = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).dependencies?.glob;
+  if (!range?.startsWith('^7.')) continue;
+  const target = path.join(dir, 'node_modules', 'glob');
+  const bridge = path.relative(target, path.join(__dirname, 'glob-compat.cjs')).split(path.sep).join('/');
+  fs.mkdirSync(target, { recursive: true });
+  fs.writeFileSync(path.join(target, 'index.js'), 'module.exports = require(' + JSON.stringify(bridge) + ');\n');
+}
