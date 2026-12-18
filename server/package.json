@@ -35,7 +35,7 @@
     "@testcontainers/postgresql": "^12.2.1"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || ^26.12.1"
+    "node": "^22.24.0 || ^24.24.0 || ^26.15.1"
   },
   "overrides": {
     "undici@6": "^6.29.1",
